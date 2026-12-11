@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Информатика, 11 класс — Практическая работа № 6. Архивация данных (11.12.2026)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #1e3a8a;
+      --primary-mid: #1d4ed8;
+      --primary-light: #dbeafe;
+      --secondary: #0f766e;
+      --secondary-light: #ccfbf1;
+      --accent: #b45309;
+      --accent-light: #fef3c7;
+      --purple: #6d28d9;
+      --purple-light: #ede9fe;
+      --success: #15803d;
+      --success-light: #dcfce7;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.56;
+      font-size: 16px;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .lesson-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lesson-header h1 {
+      font-size: clamp(20px, 3.9vw, 27px);
+      line-height: 1.28;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .lesson-subtitle {
+      font-size: 14px;
+      color: #dbeafe;
+    }
+
+    /* Progress bar */
+    .progress-wrapper {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #1d4ed8, #0f766e);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary-mid);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .tab-btn.active small {
+      color: var(--primary-mid);
+    }
+
+    .tab-btn.done {
+      border-color: #93c5fd;
+    }
+
+    /* Stage panels */
+    .stage-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .stage-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      color: var(--text);
+      margin: 14px 0 8px;
+    }
+
+    .card p {
+      margin-bottom: 10px;
+    }
+
+    .card ul, .card ol {
+      padding-left: 22px;
+      margin-bottom: 12px;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 14px;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+    }
+
+    .formula-box {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      color: #1e3a8a;
+    }
+
+    .callout {
+      background: var(--accent-light);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    .callout-info {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary-mid);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    /* Mind Map */
+    .mindmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .mm-node {
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .mm-node:hover, .mm-node.selected {
+      border-color: var(--primary-mid);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .mm-detail-box {
+      background: #f8fafc;
+      border: 2px solid var(--primary-mid);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .mm-detail-box h4 {
+      color: var(--primary);
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    td.center, th.center {
+      text-align: center;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* SVG & Lab Simulators */
+    .svg-stage {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+
+    .svg-stage svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .sim-box {
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .sim-box.teal {
+      border-color: #5eead4;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .metric-tile {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .metric-tile .m-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-tile .m-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .preset-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary-mid);
+      background: var(--primary-light);
+    }
+
+    .code-stream {
+      background: #0f172a;
+      color: #5eead4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    .bar-compare {
+      margin: 12px 0;
+    }
+
+    .bar-row {
+      margin-bottom: 8px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bar-bg {
+      height: 18px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill-orig {
+      height: 100%;
+      width: 100%;
+      background: #64748b;
+      border-radius: 999px;
+    }
+
+    .bar-fill-arch {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, #1d4ed8, #0f766e);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary-mid);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Practice Tasks */
+    .sort-item {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sort-item-text {
+      font-weight: 600;
+      font-size: 15px;
+      flex: 1 1 250px;
+    }
+
+    .sort-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .choice-pill {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .choice-pill.picked {
+      background: var(--primary-mid);
+      border-color: var(--primary-mid);
+      color: #ffffff;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .calc-field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .calc-field select, .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: var(--success-light);
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .feedback-box.err {
+      display: block;
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    /* Quiz */
+    .quiz-question {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface-alt);
+    }
+
+    .quiz-question h4 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .option-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary-mid);
+      flex-shrink: 0;
+    }
+
+    .q-explain {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .q-explain.correct {
+      display: block;
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .q-explain.wrong {
+      display: block;
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* Result Certificate */
+    .result-card {
+      display: none;
+      border: 3px solid var(--primary-mid);
+      border-radius: 16px;
+      padding: 22px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      margin-top: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .grade-5 { background: #dcfce7; color: #15803d; border: 2px solid #22c55e; }
+    .grade-4 { background: #dbeafe; color: #1d4ed8; border: 2px solid #3b82f6; }
+    .grade-3 { background: #fef3c7; color: #b45309; border: 2px solid #f59e0b; }
+    .grade-2 { background: #fee2e2; color: #b91c1c; border: 2px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="lesson-header">
+      <div class="meta-badges">
+        <span class="badge">Предмет: Информатика</span>
+        <span class="badge">11 класс</span>
+        <span class="badge">Дата создания: 11.12.2026</span>
+        <span class="badge">Время: 45 минут</span>
+      </div>
+      <h1>Практическая работа № 6. Архивация данных</h1>
+      <p class="lesson-subtitle">Интерактивный практикум: изучите алгоритмы сжатия без потерь (RLE, LZW, Хаффман), проведите эксперименты в виртуальном архиваторе с расчётом степени сжатия, оформите отчёт и получите оценку.</p>
+    </header>
+
+    <!-- Progress -->
+    <div class="progress-wrapper">
+      <div class="progress-top">
+        <span id="stageLabel">Этап 1 из 4: Теория архивации и алгоритмы сжатия без потерь</span>
+        <span id="progressPercent">25%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Stage Navigation -->
+    <nav class="nav-tabs" aria-label="Этапы урока">
+      <button class="tab-btn active" data-stage="1" onclick="goToStage(1)">
+        <span>1. Теория и карта</span>
+        <small>Алгоритмы и форматы (10 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="2" onclick="goToStage(2)">
+        <span>2. Практическая № 6</span>
+        <small>2 лаборатории сжатия (15 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="3" onclick="goToStage(3)">
+        <span>3. Отчёт по ПР № 6</span>
+        <small>3 тренажёра (10 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="4" onclick="goToStage(4)">
+        <span>4. Самоконтроль</span>
+        <small>Итоговый тест (10 мин)</small>
+      </button>
+    </nav>
+
+    <!-- STAGE 1 -->
+    <section class="stage-panel active" id="stage-1">
+      <div class="card">
+        <h2>1. Что такое архивация данных и сжатие без потерь?</h2>
+        <p><strong>Архивация данных</strong> — это упаковка одного или нескольких файлов (и папок) в единый файл-контейнер (<strong>архив</strong>) для экономии места на носителе, ускорения передачи по сети, защиты паролем и резервного копирования.</p>
+        <p>В отличие от сжатия <em>с потерями</em> (JPEG, MP3, MP4), при котором часть малозаметных для человека деталей навсегда отбрасывается, архиваторы используют <strong>алгоритмы сжатия без потерь (lossless)</strong>: после распаковки исходный файл восстанавливается <strong>побитово точно</strong>.</p>
+
+        <div class="formula-box">
+          Коэффициент сжатия: <code>k = V<sub>исх</sub> / V<sub>арх</sub></code> &nbsp;&nbsp;|&nbsp;&nbsp; Степень сжатия (%): <code>&delta; = (1 &minus; V<sub>арх</sub> / V<sub>исх</sub>) &middot; 100%</code>
+        </div>
+
+        <!-- SVG Mind Map -->
+        <div class="svg-stage">
+          <svg viewBox="0 0 760 225" width="760" height="225" role="img" aria-label="Ментальная карта темы Архивация данных">
+            <rect x="205" y="10" width="350" height="48" rx="12" fill="#1e3a8a"/>
+            <text x="380" y="32" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">АРХИВАЦИЯ ДАННЫХ (LOSSLESS)</text>
+            <text x="380" y="49" text-anchor="middle" fill="#dbeafe" font-size="12">упаковка и сжатие без потерь информации</text>
+
+            <line x1="270" y1="58" x2="105" y2="96" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="345" y1="58" x2="290" y2="96" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="415" y1="58" x2="475" y2="96" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="490" y1="58" x2="655" y2="96" stroke="#64748b" stroke-width="2.2"/>
+
+            <rect x="20" y="96" width="170" height="44" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="105" y="123" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold">Алгоритмы сжатия</text>
+
+            <rect x="205" y="96" width="170" height="44" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+            <text x="290" y="123" text-anchor="middle" fill="#115e59" font-size="14" font-weight="bold">Форматы архивов</text>
+
+            <rect x="390" y="96" width="170" height="44" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="475" y="123" text-anchor="middle" fill="#92400e" font-size="14" font-weight="bold">Режимы упаковки</text>
+
+            <rect x="575" y="96" width="165" height="44" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+            <text x="657" y="123" text-anchor="middle" fill="#4c1d95" font-size="14" font-weight="bold">Защита и контроль</text>
+
+            <text x="105" y="164" text-anchor="middle" fill="#334155" font-size="12">• RLE (повторы)</text>
+            <text x="105" y="182" text-anchor="middle" fill="#334155" font-size="12">• LZW / LZ77 (словари)</text>
+            <text x="105" y="200" text-anchor="middle" fill="#334155" font-size="12">• Код Хаффмана</text>
+
+            <text x="290" y="164" text-anchor="middle" fill="#334155" font-size="12">• ZIP (Deflate)</text>
+            <text x="290" y="182" text-anchor="middle" fill="#334155" font-size="12">• 7z (LZMA / LZMA2)</text>
+            <text x="290" y="200" text-anchor="middle" fill="#334155" font-size="12">• RAR, TAR.GZ, TAR.XZ</text>
+
+            <text x="475" y="164" text-anchor="middle" fill="#334155" font-size="12">• Непрерывный (Solid)</text>
+            <text x="475" y="182" text-anchor="middle" fill="#334155" font-size="12">• Многотомный архив</text>
+            <text x="475" y="200" text-anchor="middle" fill="#334155" font-size="12">• SFX (самораспаковка)</text>
+
+            <text x="657" y="164" text-anchor="middle" fill="#334155" font-size="12">• Шифрование AES-256</text>
+            <text x="657" y="182" text-anchor="middle" fill="#334155" font-size="12">• Контроль CRC32 / SHA</text>
+            <text x="657" y="200" text-anchor="middle" fill="#334155" font-size="12">• Информация для восст.</text>
+          </svg>
+        </div>
+
+        <div class="callout-info">
+          <strong>Интерактивная ментальная карта:</strong> нажимайте на карточки ниже, чтобы подробно разобрать классические алгоритмы сжатия и режимы работы архиваторов.
+        </div>
+
+        <div class="mindmap-grid" id="mindmapNodes">
+          <button class="mm-node selected" onclick="selectMindNode(0, this)">
+            <span>1. Алгоритм RLE (кодирование повторов)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(1, this)">
+            <span>2. Словарные методы (LZ77 / LZW)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(2, this)">
+            <span>3. Кодирование Хаффмана (ЕГЭ № 4)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(3, this)">
+            <span>4. Непрерывный архив (Solid)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(4, this)">
+            <span>5. Многотомные и SFX-архивы</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(5, this)">
+            <span>6. Шифрование AES-256 и целостность</span>
+            <span>&#9662;</span>
+          </button>
+        </div>
+
+        <div class="mm-detail-box" id="mmDetailBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Сравнение популярных форматов архивов</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Формат</th>
+                <th>Основной алгоритм</th>
+                <th>Непрерывный режим (Solid)</th>
+                <th>Шифрование и особенности</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ZIP</strong> (<code>.zip</code>)</td>
+                <td>Deflate (LZ77 + Хаффман)</td>
+                <td>Нет (каждый файл сжимается отдельно)</td>
+                <td>Встроенная поддержка во всех ОС (Windows, Linux, macOS); поддерживает AES-256</td>
+              </tr>
+              <tr>
+                <td><strong>7z</strong> (<code>.7z</code>)</td>
+                <td>LZMA / LZMA2</td>
+                <td>Да (по умолчанию включён)</td>
+                <td>Открытый формат (7-Zip); максимальная степень сжатия, AES-256 с шифрованием имён файлов</td>
+              </tr>
+              <tr>
+                <td><strong>RAR</strong> (<code>.rar</code>)</td>
+                <td>Проприетарный (WinRAR)</td>
+                <td>Да (опционально)</td>
+                <td>Поддерживает избыточную <strong>информацию для восстановления</strong> повреждённых секторов</td>
+              </tr>
+              <tr>
+                <td><strong>TAR + GZ / XZ</strong></td>
+                <td>Упаковка без сжатия + Deflate / LZMA2</td>
+                <td>Да (сначала склейка в единый <code>.tar</code>)</td>
+                <td>Стандарт в UNIX/Linux-системах для резервных копий и пакетов программ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <span></span>
+        <button class="btn btn-primary" onclick="goToStage(2)">Перейти к этапу 2: Практическая работа № 6 (2 лаборатории) &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: PRACTICAL WORK #6 -->
+    <section class="stage-panel" id="stage-2">
+      <!-- Lab 1: RLE & Huffman Encoder -->
+      <div class="card">
+        <h2>Лаборатория 1 (ПР № 6). Исследование алгоритмов сжатия RLE и Хаффмана</h2>
+        <p><strong>Задание:</strong> введите произвольную текстовую строку или выберите готовый образец с разной степенью повторяемости символов. Проследите, как работает кодирование длин серий (<strong>RLE</strong>) и оптимальное префиксное кодирование (<strong>Хаффмана</strong>), и сравните их эффективность:</p>
+
+        <div class="sim-box">
+          <div class="calc-field">
+            <label for="rleInput">Исходная последовательность символов (до 40 символов):</label>
+            <input type="text" id="rleInput" class="text-input" maxlength="40" value="AAAAABBBCCCCCCDDDD" oninput="runAlgoLab()">
+            <div class="preset-row">
+              <button class="preset-btn" onclick="setRleSample('AAAAABBBCCCCCCDDDD')">Длинные серии (RLE+)</button>
+              <button class="preset-btn" onclick="setRleSample('00000000111111110000')">Бинарный растр</button>
+              <button class="preset-btn" onclick="setRleSample('ИНФОРМАТИКА_11_КЛАСС')">Обычный текст</button>
+              <button class="preset-btn" onclick="setRleSample('АБВГДЕЖЗИКЛМ')">Без повторов (RLE&minus;)</button>
+            </div>
+          </div>
+
+          <div class="metrics-row" id="algoMetrics"></div>
+
+          <p style="font-size: 14px; font-weight: 700; margin-top: 8px;">Результат сжатия методом RLE (счётчик + символ):</p>
+          <div class="code-stream" id="rleStreamBox"></div>
+          <div class="callout-info" id="algoConclusion" style="margin-bottom: 0;"></div>
+        </div>
+      </div>
+
+      <!-- Lab 2: Virtual Archiver Experiment -->
+      <div class="card">
+        <h2>Лаборатория 2 (ПР № 6). Виртуальный архиватор: сравнение типов файлов и методов сжатия</h2>
+        <p><strong>Цель эксперимента:</strong> протестируйте архивацию 4 различных наборов файлов в разных режимах (<code>ZIP Deflate</code>, <code>7z LZMA2 Solid</code>, <code>ZIP Store — без сжатия</code>), зафиксируйте коэффициент сжатия <code>k</code> и степень сжатия <code>&delta; (%)</code> для отчёта на Этапе 3:</p>
+
+        <div class="sim-box teal">
+          <div class="calc-grid">
+            <div class="calc-field">
+              <label for="archDataset">Набор исходных файлов:</label>
+              <select id="archDataset" onchange="runArchiverLab()">
+                <option value="text" selected>1. Текстовая база данных: data_2026.csv (10 000 Кбайт)</option>
+                <option value="code">2. Папка проекта: 120 похожих HTML/JS-файлов (8 000 Кбайт)</option>
+                <option value="photo">3. Фотоальбом: 15 снимков JPEG (20 000 Кбайт)</option>
+                <option value="video">4. Видеоурок: запись экрана MP4 (50 000 Кбайт)</option>
+              </select>
+            </div>
+            <div class="calc-field">
+              <label for="archMethod">Формат и метод сжатия:</label>
+              <select id="archMethod" onchange="runArchiverLab()">
+                <option value="store">ZIP — Без сжатия (Store)</option>
+                <option value="zip" selected>ZIP — Стандартный (Deflate)</option>
+                <option value="7z">7z — Ультра непрерывный (LZMA2 Solid)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="metrics-row" id="archMetrics"></div>
+
+          <div class="bar-compare">
+            <div class="bar-row">
+              <div class="bar-label"><span>Исходный объём (V<sub>исх</sub>)</span><span id="barOrigLbl">10 000 Кбайт (100%)</span></div>
+              <div class="bar-bg"><div class="bar-fill-orig"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Объём архива (V<sub>арх</sub>)</span><span id="barArchLbl">2 000 Кбайт (20%)</span></div>
+              <div class="bar-bg"><div class="bar-fill-arch" id="barArchFill"></div></div>
+            </div>
+          </div>
+
+          <div class="callout" id="archConclusion" style="margin-bottom: 0;"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(1)">&larr; Назад к теории</button>
+        <button class="btn btn-primary" onclick="goToStage(3)">Перейти к этапу 3: Оформление отчёта по ПР № 6 &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section class="stage-panel" id="stage-3">
+      <!-- Practice 1: Matching Archiving Scenarios -->
+      <div class="card">
+        <h2>Тренажёр 1. Выбор оптимальной стратегии архивации</h2>
+        <p>Сопоставьте каждую из 6 практических задач с наиболее подходящим режимом или форматом архивации:</p>
+        <div id="sortContainer"></div>
+        <button class="btn btn-primary" onclick="checkSortTask()">Проверить выбор стратегий</button>
+        <div class="feedback-box" id="sortFeedback"></div>
+      </div>
+
+      <!-- Practice 2: RLE & Huffman Coding Practice -->
+      <div class="card">
+        <h2>Тренажёр 2. Практика алгоритмов RLE и Хаффмана</h2>
+        <p>Выполните ручное кодирование и расчёт для двух классических алгоритмов сжатия без потерь:</p>
+
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="trRle">1) Закодируйте строку <code>AAAAABBBCCDDDDDD</code> алгоритмом RLE (формат <code>5A3B...</code>):</label>
+            <input type="text" id="trRle" class="text-input" placeholder="Например: 5A3B2C6D">
+          </div>
+          <div class="calc-field">
+            <label for="trHuff">2) Алгоритм Хаффмана назначает частым символам...</label>
+            <select id="trHuff">
+              <option value="">-- Выберите правило --</option>
+              <option value="short">Более КОРОТКИЕ двоичные коды</option>
+              <option value="long">Более ДЛИННЫЕ двоичные коды</option>
+              <option value="same">Коды строго одинаковой длины</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="trLossless">3) Почему для архивации программ (.exe) и баз данных применяют ТОЛЬКО сжатие без потерь?</label>
+            <select id="trLossless">
+              <option value="">-- Выберите причину --</option>
+              <option value="exact">Потеря даже 1 бита нарушит код программы или исказит данные</option>
+              <option value="fast">Оно всегда сжимает видео в 100 раз сильнее, чем MP4</option>
+              <option value="color">Оно делает текст цветным</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="checkAlgoTask()">Проверить кодирование</button>
+        <div class="feedback-box" id="algoFeedback"></div>
+      </div>
+
+      <!-- Practice 3: Lab Report Calculations -->
+      <div class="card">
+        <h2>Тренажёр 3. Расчётная часть отчёта по Практической работе № 6</h2>
+        <p><strong>Задание 1:</strong> папка с текстовыми отчётами объёмом <strong>V<sub>исх</sub> = 2400 Кбайт</strong> после упаковки в формат 7z заняла <strong>V<sub>арх</sub> = 600 Кбайт</strong>. Вычислите коэффициент сжатия <code>k</code> и степень сжатия <code>&delta; (%)</code>.<br>
+        <strong>Задание 2:</strong> готовый архив объёмом <strong>18 Мбайт</strong> нужно записать на серию носителей по <strong>5 Мбайт</strong> в режиме многотомного архива. На сколько томов разобьётся архив?</p>
+
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="repK">1) Коэффициент сжатия k = V<sub>исх</sub> / V<sub>арх</sub>:</label>
+            <input type="text" id="repK" class="text-input" placeholder="Введите число">
+          </div>
+          <div class="calc-field">
+            <label for="repDelta">2) Степень сжатия &delta; (в процентах, без знака %):</label>
+            <input type="text" id="repDelta" class="text-input" placeholder="Введите число">
+          </div>
+          <div class="calc-field">
+            <label for="repVols">3) Количество томов многотомного архива (18 Мбайт по 5 Мбайт):</label>
+            <input type="text" id="repVols" class="text-input" placeholder="Введите число томов">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="checkReportTask()">Проверить отчёт по ПР № 6</button>
+        <div class="feedback-box" id="reportFeedback"></div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(2)">&larr; Назад к лабораториям</button>
+        <button class="btn btn-primary" onclick="goToStage(4)">Перейти к этапу 4: Итоговый тест &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section class="stage-panel" id="stage-4">
+      <div class="card">
+        <h2>Итоговый самоконтроль по Практической работе № 6</h2>
+        <p>Ответьте на 7 вопросов, чтобы проверить знания по теме «Архивация данных» и получить итоговую школьную отметку.</p>
+
+        <div class="calc-grid" style="margin-bottom: 16px;">
+          <div class="calc-field">
+            <label for="studentName">Фамилия и имя ученика (по желанию):</label>
+            <input type="text" id="studentName" class="text-input" placeholder="Например: Кравцов Денис">
+          </div>
+          <div class="calc-field">
+            <label for="studentClass">Класс:</label>
+            <input type="text" id="studentClass" class="text-input" value="11 класс">
+          </div>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+          <button class="btn btn-success" onclick="gradeQuiz()">Завершить тест и получить оценку</button>
+          <button class="btn btn-secondary" onclick="resetQuiz()">Очистить ответы</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="result-card" id="resultCard">
+          <h2>Результат выполнения Практической работы № 6</h2>
+          <p><strong>Предмет:</strong> Информатика &bull; <span id="resClass">11 класс</span></p>
+          <p><strong>Тема урока:</strong> Практическая работа № 6. Архивация данных</p>
+          <p><strong>Дата создания урока:</strong> 11.12.2026</p>
+          <p id="resStudentRow" style="display: none;"><strong>Ученик:</strong> <span id="resStudentName"></span></p>
+          <hr style="border: none; border-top: 1px solid #cbd5e1; margin: 12px 0;">
+          <p><strong>Выполнение заданий отчёта (Этап 3):</strong> <span id="resPracticeStatus">0 из 3 тренажёров</span></p>
+          <p><strong>Результат итогового теста:</strong> <span id="resScoreText">0 из 7 (0%)</span></p>
+          <div id="resGradeBadge" class="grade-badge grade-5">Оценка: 5 (Отлично)</div>
+          <p style="font-size: 14px; color: #475569; margin-top: 8px;">Совет: сделайте скриншот этого окна и отправьте преподавателю для выставления оценки в журнал.</p>
+          <div style="margin-top: 14px;">
+            <button class="btn btn-primary" onclick="resetQuiz()">Пройти тест заново</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(3)">&larr; Назад к отчёту ПР № 6</button>
+        <span></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Stage Navigation
+    const stageTitles = {
+      1: "Этап 1 из 4: Теория архивации и алгоритмы сжатия без потерь",
+      2: "Этап 2 из 4: Практическая работа № 6 — 2 лаборатории сжатия",
+      3: "Этап 3 из 4: Оформление отчёта по ПР № 6 (3 тренажёра)",
+      4: "Этап 4 из 4: Итоговый самоконтроль и оценка"
+    };
+
+    function goToStage(num) {
+      document.querySelectorAll('.stage-panel').forEach(function(p) {
+        p.classList.remove('active');
+      });
+      document.getElementById('stage-' + num).classList.add('active');
+
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        var s = Number(btn.getAttribute('data-stage'));
+        btn.classList.toggle('active', s === num);
+        if (s < num) btn.classList.add('done');
+      });
+
+      document.getElementById('stageLabel').textContent = stageTitles[num];
+      document.getElementById('progressPercent').textContent = (num * 25) + '%';
+      document.getElementById('progressFill').style.width = (num * 25) + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Stage 1: Mind Map Data
+    const mindNodesData = [
+      {
+        title: "1. Алгоритм RLE (Run-Length Encoding — кодирование длин серий)",
+        body: "<p>Простейший алгоритм сжатия без потерь, заменяющий цепочки одинаковых подряд идущих символов на пару <strong>(количество повторений + сам символ)</strong>.</p><ul><li><strong>Пример:</strong> <code>AAAAABBBCCCCCC</code> (14 символов) &rarr; <code>5A3B6C</code> (6 символов).</li><li>Отлично сжимает растровые схемы с большими однотонными областями (BMP, факсы), но на неповторяющемся тексте может даже увеличить объём.</li></ul>"
+      },
+      {
+        title: "2. Словарные алгоритмы сжатия (LZ77, LZ78, LZW, LZMA2)",
+        body: "<p>Находят повторяющиеся фрагменты текста или байтовых цепочек и заменяют их короткими <strong>ссылками на словарь</strong> (смещение назад и длина совпадения).</p><ul><li>Лежат в основе большинства современных архиваторов: <strong>Deflate</strong> (ZIP, GZIP) и <strong>LZMA / LZMA2</strong> (7z, XZ).</li></ul>"
+      },
+      {
+        title: "3. Кодирование Хаффмана (статистическое префиксное сжатие)",
+        body: "<p>Строит оптимальное двоичное дерево по частоте встречаемости символов в файле: <strong>самым частым символам назначаются самые короткие двоичные коды</strong>, а редким — более длинные.</p><ul><li>Выполняется <strong>прямое условие Фано</strong>: ни один код не является началом другого, поэтому поток битов декодируется однозначно.</li></ul>"
+      },
+      {
+        title: "4. Непрерывный архив (Solid Archive)",
+        body: "<p>В обычном (несолидном) архиве ZIP каждый файл сжимается независимо. В <strong>непрерывном архиве (Solid, формат 7z/RAR)</strong> все файлы объединяются в единый поток данных перед сжатием.</p><ul><li><strong>Преимущество:</strong> при упаковке сотен мелких однотипных файлов (документов, исходного кода) степень сжатия возрастает в разы.</li><li><strong>Недостаток:</strong> чтобы извлечь один файл из конца солидного архива, архиватору приходится распаковать предшествующие данные.</li></ul>"
+      },
+      {
+        title: "5. Многотомные и самораспаковывающиеся (SFX) архивы",
+        body: "<ul><li><strong>Многотомный архив:</strong> разбивается на несколько частей (томов) заданного максимального размера (например, для отправки по почте или записи на флешки).</li><li><strong>SFX-архив (Self-Extracting, <code>.exe</code>):</strong> содержит внутри себя исполняемый модуль распаковки — его можно открыть на компьютере, где не установлена программа-архиватор.</li></ul>"
+      },
+      {
+        title: "6. Шифрование AES-256 и контроль целостности",
+        body: "<ul><li><strong>Шифрование AES-256:</strong> надёжно защищает содержимое архива (и при включении опции — даже список имён файлов внутри) паролем.</li><li><strong>Контрольные суммы (CRC32, SHA-256):</strong> записываются в заголовок архива, чтобы при распаковке убедиться, что файл не повредился при скачивании или хранении.</li></ul>"
+      }
+    ];
+
+    function selectMindNode(index, btnEl) {
+      document.querySelectorAll('#mindmapNodes .mm-node').forEach(function(b) {
+        b.classList.remove('selected');
+      });
+      if (btnEl) btnEl.classList.add('selected');
+      var item = mindNodesData[index];
+      document.getElementById('mmDetailBox').innerHTML = "<h4>" + item.title + "</h4>" + item.body;
+    }
+
+    // Stage 2 — Lab 1: Live RLE & Huffman Analyzer
+    function setRleSample(txt) {
+      document.getElementById('rleInput').value = txt;
+      runAlgoLab();
+    }
+
+    function computeHuffmanBits(str) {
+      if (!str || str.length === 0) return 0;
+      var freq = {};
+      for (var i = 0; i < str.length; i++) {
+        freq[str[i]] = (freq[str[i]] || 0) + 1;
+      }
+      var nodes = Object.keys(freq).map(function(ch) {
+        return { f: freq[ch], ch: ch };
+      });
+      if (nodes.length === 1) return str.length;
+      while (nodes.length > 1) {
+        nodes.sort(function(a, b) { return a.f - b.f; });
+        var a = nodes.shift();
+        var b = nodes.shift();
+        nodes.push({ f: a.f + b.f, left: a, right: b });
+      }
+      var totalBits = 0;
+      function walk(node, depth) {
+        if (node.ch !== undefined) {
+          totalBits += node.f * depth;
+          return;
+        }
+        walk(node.left, depth + 1);
+        walk(node.right, depth + 1);
+      }
+      walk(nodes[0], 0);
+      return totalBits;
+    }
+
+    function runAlgoLab() {
+      var s = document.getElementById('rleInput').value;
+      var metEl = document.getElementById('algoMetrics');
+      var rleEl = document.getElementById('rleStreamBox');
+      var conEl = document.getElementById('algoConclusion');
+
+      if (!s) {
+        metEl.innerHTML = '';
+        rleEl.textContent = '(введите текст выше)';
+        conEl.innerHTML = 'Введите хотя бы 1 символ для анализа.';
+        return;
+      }
+
+      var origBytes = s.length;
+      var rleOut = '';
+      var idx = 0;
+      while (idx < s.length) {
+        var j = idx;
+        while (j < s.length && s[j] === s[idx]) j++;
+        rleOut += (j - idx) + s[idx];
+        idx = j;
+      }
+
+      var rleBytes = rleOut.length;
+      var rleDelta = Math.round((1 - rleBytes / origBytes) * 100);
+      var huffBits = computeHuffmanBits(s);
+      var huffBytes = Math.ceil(huffBits / 8);
+
+      metEl.innerHTML =
+        '<div class="metric-tile"><div class="m-lbl">Исходно (ASCII)</div><div class="m-val">' + origBytes + ' байт</div></div>' +
+        '<div class="metric-tile"><div class="m-lbl">После RLE</div><div class="m-val">' + rleBytes + ' байт (' + (rleDelta >= 0 ? '&minus;' + rleDelta : '+' + Math.abs(rleDelta)) + '%)</div></div>' +
+        '<div class="metric-tile"><div class="m-lbl">Код Хаффмана</div><div class="m-val">' + huffBits + ' бит (~' + huffBytes + ' Б)</div></div>';
+
+      rleEl.textContent = rleOut;
+
+      if (rleDelta > 15) {
+        conEl.innerHTML = '<strong>Вывод эксперимента:</strong> в строке много длинных серий подряд идущих символов, поэтому <strong>RLE</strong> уменьшил объём на <strong>' + rleDelta + '%</strong>.';
+      } else if (rleDelta < 0) {
+        conEl.innerHTML = '<strong>Вывод эксперимента:</strong> символы почти не повторяются подряд, поэтому <strong>RLE расширил данные</strong> (на ' + Math.abs(rleDelta) + '%), тогда как <strong>код Хаффмана</strong> всё равно сжал поток до ' + huffBits + ' бит!';
+      } else {
+        conEl.innerHTML = '<strong>Вывод эксперимента:</strong> для обычного текста без длинных серий одинаковых букв эффективнее использовать <strong>код Хаффмана</strong> (' + huffBits + ' бит) и словарные алгоритмы (Deflate/LZMA2).';
+      }
+    }
+
+    // Stage 2 — Lab 2: Virtual Archiver Experiment Bench
+    const archPresets = {
+      text: {
+        name: "data_2026.csv",
+        orig: 10000,
+        store: 10000,
+        zip: 2000,
+        "7z": 1250,
+        note: "Текстовые таблицы и CSV содержат множество повторяющихся слов, тегов и разделителей — поэтому они сжимаются в 5–8 раз!"
+      },
+      code: {
+        name: "120 HTML/JS файлов",
+        orig: 8000,
+        store: 8000,
+        zip: 2000,
+        "7z": 800,
+        note: "Непрерывный архив (7z Solid) объединяет все 120 файлов в единый словарь, поэтому сжимает их в 2,5 раза лучше, чем обычный ZIP!"
+      },
+      photo: {
+        name: "15 фото JPEG",
+        orig: 20000,
+        store: 20000,
+        zip: 19600,
+        "7z": 19400,
+        note: "Файлы JPEG уже сжаты внутри себя. Повторная архивация уменьшает их размер всего на 2–3% (k ≈ 1,02) — для фото разумнее использовать режим «Без сжатия» (Store) для экономии времени."
+      },
+      video: {
+        name: "Видеоурок MP4",
+        orig: 50000,
+        store: 50000,
+        zip: 49500,
+        "7z": 49000,
+        note: "Видеоформат MP4 (H.264/H.265) использует высокоплотное сжатие, поэтому повторное сжатие архиватором практически не даёт выигрыша (степень сжатия 1–2%)."
+      }
+    };
+
+    function runArchiverLab() {
+      var dsKey = document.getElementById('archDataset').value;
+      var method = document.getElementById('archMethod').value;
+      var ds = archPresets[dsKey];
+      var archSize = ds[method];
+
+      var k = (ds.orig / archSize).toFixed(2).replace('.', ',');
+      var delta = ((1 - archSize / ds.orig) * 100).toFixed(1).replace('.', ',');
+      var pctWidth = Math.max(4, Math.round((archSize / ds.orig) * 100));
+
+      document.getElementById('archMetrics').innerHTML =
+        '<div class="metric-tile"><div class="m-lbl">Исходный объём</div><div class="m-val">' + ds.orig.toLocaleString('ru-RU') + ' Кбайт</div></div>' +
+        '<div class="metric-tile"><div class="m-lbl">Объём архива</div><div class="m-val">' + archSize.toLocaleString('ru-RU') + ' Кбайт</div></div>' +
+        '<div class="metric-tile"><div class="m-lbl">Коэффициент k</div><div class="m-val">' + k + '</div></div>' +
+        '<div class="metric-tile"><div class="m-lbl">Степень сжатия &delta;</div><div class="m-val" style="color:#15803d;">' + delta + '%</div></div>';
+
+      document.getElementById('barOrigLbl').textContent = ds.orig.toLocaleString('ru-RU') + ' Кбайт (100%)';
+      document.getElementById('barArchLbl').textContent = archSize.toLocaleString('ru-RU') + ' Кбайт (' + pctWidth + '%)';
+      document.getElementById('barArchFill').style.width = pctWidth + '%';
+
+      document.getElementById('archConclusion').innerHTML = '<strong>Инженерный вывод:</strong> ' + ds.note;
+    }
+
+    // Stage 3 — Practice 1: Strategy Matching
+    const sortItemsData = [
+      { id: 0, text: "Максимально сжать 200 похожих текстовых файлов с исходным кодом проекта", type: "solid" },
+      { id: 1, text: "Быстро объединить в один файл 50 уже сжатых видеороликов MP4 без потери времени", type: "store" },
+      { id: 2, text: "Передать архив с документами получателю, у которого на ПК не установлен архиватор", type: "sfx" },
+      { id: 3, text: "Отправить архив размером 28 Мбайт через почту с ограничением вложения 10 Мбайт", type: "multi" },
+      { id: 4, text: "Передать конфиденциальную бухгалтерскую базу так, чтобы посторонние не увидели даже имена файлов", type: "aes" },
+      { id: 5, text: "Отправить документ коллеге так, чтобы он открылся стандартными средствами любой ОС без установки ПО", type: "zip" }
+    ];
+    const userSortAnswers = {};
+    let practiceSolved = [false, false, false];
+
+    function renderSortTask() {
+      var container = document.getElementById('sortContainer');
+      container.innerHTML = sortItemsData.map(function(item) {
+        return '<div class="sort-item">' +
+          '<div class="sort-item-text">' + item.text + '</div>' +
+          '<div class="sort-btns">' +
+            '<button class="choice-pill" id="sort-' + item.id + '-solid" onclick="pickSort(' + item.id + ', \'solid\')">7z Solid</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-store" onclick="pickSort(' + item.id + ', \'store\')">Без сжатия</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-sfx" onclick="pickSort(' + item.id + ', \'sfx\')">SFX (.exe)</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-multi" onclick="pickSort(' + item.id + ', \'multi\')">Многотомный</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-aes" onclick="pickSort(' + item.id + ', \'aes\')">AES-256</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-zip" onclick="pickSort(' + item.id + ', \'zip\')">Обычный ZIP</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function pickSort(id, val) {
+      userSortAnswers[id] = val;
+      ['solid', 'store', 'sfx', 'multi', 'aes', 'zip'].forEach(function(k) {
+        document.getElementById('sort-' + id + '-' + k).classList.toggle('picked', val === k);
+      });
+    }
+
+    function checkSortTask() {
+      var fb = document.getElementById('sortFeedback');
+      if (Object.keys(userSortAnswers).length < sortItemsData.length) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Выберите стратегию архивации для всех 6 задач.";
+        return;
+      }
+      var correct = 0;
+      sortItemsData.forEach(function(item) {
+        if (userSortAnswers[item.id] === item.type) correct++;
+      });
+      if (correct === sortItemsData.length) {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Безупречно! Все 6 производственных ситуаций решены точно (6 из 6).";
+        practiceSolved[0] = true;
+      } else {
+        fb.className = "feedback-box err";
+        fb.textContent = "Верно определено " + correct + " из 6. Помните: много похожих мелких файлов — 7z Solid; уже сжатое видео — без сжатия; нет архиватора у получателя — SFX; ограничение почты — многотомный архив.";
+      }
+    }
+
+    // Stage 3 — Practice 2: Algorithms
+    function checkAlgoTask() {
+      var rle = document.getElementById('trRle').value.trim().toUpperCase().replace(/\s+/g, '');
+      var hf = document.getElementById('trHuff').value;
+      var ls = document.getElementById('trLossless').value;
+      var fb = document.getElementById('algoFeedback');
+
+      if (!rle || !hf || !ls) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Заполните все три задания тренажёра.";
+        return;
+      }
+
+      var ok1 = (rle === "5A3B2C6D");
+      var ok2 = (hf === "short");
+      var ok3 = (ls === "exact");
+
+      if (ok1 && ok2 && ok3) {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Отлично! RLE: AAAAABBBCCDDDDDD → 5A3B2C6D (сжатие в 2 раза); код Хаффмана даёт короткие коды частым символам; исполняемые файлы и БД требуют побитовой точности.";
+        practiceSolved[1] = true;
+      } else {
+        var hints = [];
+        if (!ok1) hints.push("1) Подсчитайте серии: 5 букв A, 3 буквы B, 2 буквы C, 6 букв D ⇒ 5A3B2C6D");
+        if (!ok2) hints.push("2) В коде Хаффмана частые символы получают самые короткие коды");
+        if (!ok3) hints.push("3) В программах и БД недопустима потеря даже 1 бита");
+        fb.className = "feedback-box err";
+        fb.textContent = "Есть ошибки. Разбор: " + hints.join("; ") + ".";
+      }
+    }
+
+    // Stage 3 — Practice 3: Lab Report Calculations
+    function checkReportTask() {
+      var kVal = document.getElementById('repK').value.trim().replace(',', '.');
+      var dVal = document.getElementById('repDelta').value.trim().replace('%', '').replace(',', '.');
+      var vVal = document.getElementById('repVols').value.trim();
+      var fb = document.getElementById('reportFeedback');
+
+      if (!kVal || !dVal || !vVal) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Заполните все три расчётных поля отчёта.";
+        return;
+      }
+
+      var ok1 = (Number(kVal) === 4);
+      var ok2 = (Number(dVal) === 75);
+      var ok3 = (vVal === "4");
+
+      if (ok1 && ok2 && ok3) {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Отчёт по Практической работе № 6 принят! k = 2400 / 600 = 4; степень сжатия δ = (1 − 600/2400) × 100% = 75%; 18 Мбайт по 5 Мбайт = 4 тома (5 + 5 + 5 + 3 Мбайт).";
+        practiceSolved[2] = true;
+      } else {
+        var hints = [];
+        if (!ok1) hints.push("1) k = 2400 / 600 = 4");
+        if (!ok2) hints.push("2) δ = (1 − 600 / 2400) × 100% = 75%");
+        if (!ok3) hints.push("3) 18 / 5 = 3,6 ⇒ потребуется 4 тома (три по 5 Мбайт и один 3 Мбайт)");
+        fb.className = "feedback-box err";
+        fb.textContent = "Есть ошибки в расчётах. Разбор: " + hints.join("; ") + ".";
+      }
+    }
+
+    // Stage 4: Quiz Data (7 questions, 11th grade)
+    const quizData = [
+      {
+        type: "single",
+        q: "1. В чём заключается главное отличие сжатия без потерь (архивации) от сжатия с потерями (JPEG, MP3)?",
+        options: [
+          "При сжатии без потерь исходный файл после распаковки восстанавливается побитово точно",
+          "Сжатие без потерь всегда уменьшает размер видеофайла в 50 раз",
+          "Сжатие без потерь работает только с чёрно-белыми изображениями",
+          "При сжатии без потерь удаляется каждый десятый байт файла"
+        ],
+        answer: 0,
+        explain: "Алгоритмы архивации (Deflate, LZMA2, RLE, Хаффман) обратимы и восстанавливают исходные данные без малейших искажений."
+      },
+      {
+        type: "single",
+        q: "2. Какой тип файлов, как правило, хуже всего поддаётся дополнительному сжатию при упаковке в ZIP или 7z?",
+        options: [
+          "Текстовые файлы (.txt, .csv, .html)",
+          "Несжатые растровые изображения (.bmp)",
+          "Уже сжатые медиафайлы (.jpg, .mp3, .mp4)",
+          "Файлы электронных таблиц без картинок (.xml)"
+        ],
+        answer: 2,
+        explain: "Форматы JPEG, MP3 и MP4 уже используют внутренние алгоритмы сжатия с высокой плотностью, поэтому архиватор почти не уменьшает их объём."
+      },
+      {
+        type: "single",
+        q: "3. В чём особенность непрерывного (Solid) архива формата 7z?",
+        options: [
+          "Архив можно открыть только при наличии интернета",
+          "Все файлы перед сжатием объединяются в единый поток данных, что резко повышает степень сжатия множества мелких однотипных файлов",
+          "Каждый файл сжимается строго отдельно от других без общего словаря",
+          "Непрерывный архив не поддерживает установку пароля"
+        ],
+        answer: 1,
+        explain: "В Solid-режиме архиватор строит общий словарь по всем файлам сразу, что даёт максимальную экономию места на однотипных документах и коде."
+      },
+      {
+        type: "multi",
+        q: "4. Выберите ДВА верных утверждения об алгоритмах и видах архивов:",
+        options: [
+          "Самораспаковывающийся архив (SFX) имеет расширение .exe и может быть распакован на ПК без установленного архиватора",
+          "Алгоритм RLE эффективен для данных с длинными сериями одинаковых подряд идущих символов",
+          "Алгоритм Хаффмана назначает редким символам самые короткие двоичные коды, а частым — самые длинные",
+          "Шифрование AES-256 уменьшает размер архива в 2 раза"
+        ],
+        answers: [0, 1],
+        explain: "SFX-архив содержит встроенный распаковщик, а RLE сжимает повторяющиеся серии. (В коде Хаффмана частые символы получают короткие коды; шифрование защищает данные, а не сжимает их)."
+      },
+      {
+        type: "single",
+        q: "5. Зачем в архиваторах (например, WinRAR) предусмотрена функция добавления «информации для восстановления» (Recovery Record)?",
+        options: [
+          "Для ускорения работы видеокарты",
+          "Для исправления повреждённых секторов архива при сбоях носителя или передачи по сети за счёт избыточных кодов",
+          "Для автоматического перевода текста на английский язык",
+          "Для уменьшения количества томов архива"
+        ],
+        answer: 1,
+        explain: "Избыточные коды коррекции ошибок позволяют восстановить повреждённые участки архива."
+      },
+      {
+        type: "number",
+        q: "6. Исходный объём папки с документами составлял 12,5 Мбайт. После архивации коэффициент сжатия k оказался равен 2,5. Чему равен объём полученного архива (в Мбайтах)? (Введите только число)",
+        validAnswers: ["5", "5.0", "5,0"],
+        explain: "Из формулы k = V_исх / V_арх находим V_арх = 12,5 / 2,5 = 5 Мбайт."
+      },
+      {
+        type: "single",
+        q: "7. Что проверяет архиватор с помощью контрольной суммы CRC32 или SHA-256 при распаковке архива?",
+        options: [
+          "Целостность данных (не были ли повреждены биты архива при хранении или передаче)",
+          "Наличие лицензии на текстовый редактор",
+          "Скорость подключения к интернету",
+          "Дату создания папки на рабочем столе"
+        ],
+        answer: 0,
+        explain: "Сравнение контрольной суммы до и после распаковки гарантирует отсутствие случайных искажений в файлах."
+      }
+    ];
+
+    function renderQuiz() {
+      var container = document.getElementById('quizContainer');
+      container.innerHTML = quizData.map(function(item, idx) {
+        var inputsHtml = "";
+        if (item.type === "single") {
+          inputsHtml = item.options.map(function(opt, oIdx) {
+            return '<label class="option-label">' +
+              '<input type="radio" name="q_' + idx + '" value="' + oIdx + '">' +
+              '<span>' + opt + '</span>' +
+            '</label>';
+          }).join('');
+        } else if (item.type === "multi") {
+          inputsHtml = item.options.map(function(opt, oIdx) {
+            return '<label class="option-label">' +
+              '<input type="checkbox" name="q_' + idx + '" value="' + oIdx + '">' +
+              '<span>' + opt + '</span>' +
+            '</label>';
+          }).join('');
+        } else if (item.type === "number") {
+          inputsHtml = '<input type="text" id="q_num_' + idx + '" class="text-input" placeholder="Введите число (например: 5)">';
+        }
+        return '<div class="quiz-question" id="q_block_' + idx + '">' +
+          '<h4>' + item.q + '</h4>' +
+          inputsHtml +
+          '<div class="q-explain" id="q_exp_' + idx + '"></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+
+      quizData.forEach(function(item, idx) {
+        var expEl = document.getElementById('q_exp_' + idx);
+        var isCorrect = false;
+
+        if (item.type === "single") {
+          var checked = document.querySelector('input[name="q_' + idx + '"]:checked');
+          if (checked && Number(checked.value) === item.answer) {
+            isCorrect = true;
+          }
+        } else if (item.type === "multi") {
+          var checkedNodes = Array.prototype.slice.call(document.querySelectorAll('input[name="q_' + idx + '"]:checked'));
+          var vals = checkedNodes.map(function(n) { return Number(n.value); }).sort(function(a, b) { return a - b; });
+          var expected = item.answers.slice().sort(function(a, b) { return a - b; });
+          if (vals.length === expected.length && vals.every(function(v, i) { return v === expected[i]; })) {
+            isCorrect = true;
+          }
+        } else if (item.type === "number") {
+          var raw = (document.getElementById('q_num_' + idx).value || "").trim().toLowerCase();
+          if (item.validAnswers.indexOf(raw) !== -1) {
+            isCorrect = true;
+          }
+        }
+
+        if (isCorrect) {
+          score++;
+          expEl.className = "q-explain correct";
+          expEl.innerHTML = "<strong>Верно!</strong> " + item.explain;
+        } else {
+          expEl.className = "q-explain wrong";
+          expEl.innerHTML = "<strong>Ошибка.</strong> " + item.explain;
+        }
+      });
+
+      var total = quizData.length;
+      var pct = Math.round((score / total) * 100);
+      var gradeText = "";
+      var gradeClass = "";
+
+      if (pct >= 85) {
+        gradeText = "Оценка: 5 (Отлично)";
+        gradeClass = "grade-5";
+      } else if (pct >= 70) {
+        gradeText = "Оценка: 4 (Хорошо)";
+        gradeClass = "grade-4";
+      } else if (pct >= 50) {
+        gradeText = "Оценка: 3 (Удовлетворительно)";
+        gradeClass = "grade-3";
+      } else {
+        gradeText = "Оценка: 2 (Нужно повторить материал)";
+        gradeClass = "grade-2";
+      }
+
+      var sName = document.getElementById('studentName').value.trim();
+      var sClass = document.getElementById('studentClass').value.trim() || "11 класс";
+      var practiceCount = practiceSolved.filter(Boolean).length;
+
+      document.getElementById('resClass').textContent = sClass;
+      if (sName) {
+        document.getElementById('resStudentName').textContent = sName;
+        document.getElementById('resStudentRow').style.display = "block";
+      } else {
+        document.getElementById('resStudentRow').style.display = "none";
+      }
+
+      document.getElementById('resPracticeStatus').textContent = practiceCount + " из 3 тренажёров выполнено";
+      document.getElementById('resScoreText').textContent = score + " из " + total + " баллов (" + pct + "%)";
+
+      var badge = document.getElementById('resGradeBadge');
+      badge.textContent = gradeText;
+      badge.className = "grade-badge " + gradeClass;
+
+      var resCard = document.getElementById('resultCard');
+      resCard.classList.add('visible');
+      resCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      renderQuiz();
+      document.getElementById('resultCard').classList.remove('visible');
+    }
+
+    // Initialize interactive blocks on load
+    selectMindNode(0, document.querySelector('#mindmapNodes .mm-node'));
+    runAlgoLab();
+    runArchiverLab();
+    renderSortTask();
+    renderQuiz();
+  </script>
+</body>
+</html>
